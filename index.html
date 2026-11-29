@@ -53,9 +53,8 @@
   .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
   .more div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
   footer{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-top:30px;text-align:center}
-  .langs{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;padding-top:8px;font-family:system-ui,sans-serif}
-  .langs button{border:0;background:none;color:var(--muted);padding:8px 6px;font-size:13px;min-height:36px}
-  .langs button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline}
+  .langs{display:flex;justify-content:flex-end;padding-top:10px}
+  .langs select{font-family:system-ui,sans-serif;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px}
 
   /* ---------- Help mode ---------- */
   .layer{display:none;position:fixed;inset:0;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;z-index:10}
@@ -139,7 +138,7 @@
 
 <!-- =================== DISGUISE: recipe site =================== -->
 <div id="recipe" class="wrap">
-  <div class="langs top" id="langs"></div>
+  <div class="langs"><select id="langs" aria-label="Language"></select></div>
   <header class="site">
     <div class="logo">Nana's <span>Kitchen</span></div>
     <nav><span data-t="nav1"></span><span data-t="nav2"></span><span data-t="nav3"></span></nav>
@@ -472,13 +471,13 @@
     $('#signs').innerHTML = T.signs.map((s,i)=>`<label class="opt"><input type="checkbox" name="sign" value="${i}"${ticked.includes(i)?' checked':''}${i>=4?' data-high="1"':''}><span>${esc(s)}</span></label>`).join('');
     const cur = $('#country').value || DEFAULT_COUNTRY[lang];
     $('#country').innerHTML = ORDER.map(c=>`<option value="${c}"${c===cur?' selected':''}>${esc(T.countries[c])}</option>`).join('');
-    $('#langs').innerHTML = Object.keys(L).map(k=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}">${esc(L[k].name)}</button>`).join('');
+    $('#langs').innerHTML = Object.keys(L).map(k=>`<option value="${k}"${k===lang?' selected':''}>🌐 ${esc(L[k].name)}</option>`).join('');
     $('#helpLang').innerHTML = Object.keys(L).map(k=>`<option value="${k}"${k===lang?' selected':''}>${esc(L[k].name)}</option>`).join('');
     updatePolice();
     if ($('#s-result').classList.contains('on')) showResult(false);
   }
   function setLang(k){ lang = k; render(); }
-  $('#langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
+  $('#langs').addEventListener('change', e => setLang(e.target.value));
   $('#helpLang').addEventListener('change', e => setLang(e.target.value));
   function updatePolice(){ const n = POLICE[$('#country').value || DEFAULT_COUNTRY[lang]]; $('#policeNum').textContent = n; $('#sosNum').textContent = n; }
   $('#country').addEventListener('change', updatePolice);
