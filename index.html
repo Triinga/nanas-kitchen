@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="Nana's Kitchen">
+<meta name="apple-mobile-web-app-title" content="Nana's Kitchen">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fbf6ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Nana's Kitchen – Balkan home recipes</title>
+<style>
+  /* VOICE: an ordinary, warm home-recipe blog (the disguise) hiding a calm, private help space
+     IDEA: a family cookbook page; the kitchen timer doubles as a silent SOS
+     PICTURE: the byrek dish on the recipe page; in help mode, the working tool itself
+     COLOUR and TYPE: recipe = cream, tomato, olive, serif; help = soft lilac, one violet accent, system sans
+     LAYOUT: single column, phone first, big touch targets */
+  :root{
+    --cream:#fbf6ee; --ink:#2f2a25; --muted:#6f655b; --tomato:#c8553d; --olive:#6b7a3a; --line:#eadfce;
+    --safe-bg:#f3f1f8; --safe-ink:#2b2840; --safe-accent:#5b4bb7; --safe-soft:#e7e3f6; --danger:#b3261e;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--safe-accent);outline-offset:2px}
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px 40px}
+
+  /* ---------- Recipe (disguise) ---------- */
+  header.site{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:18px 0 10px;border-bottom:1px solid var(--line)}
+  .logo{font-size:24px;font-weight:bold}
+  .logo span{color:var(--tomato)}
+  nav{display:flex;gap:14px;font-family:system-ui,sans-serif;font-size:14px;color:var(--muted)}
+  .search{margin:16px 0 6px;display:flex;gap:8px}
+  .search input{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:system-ui,sans-serif;font-size:16px;min-height:46px}
+  .search button{padding:0 16px;border:0;border-radius:10px;background:var(--tomato);color:#fff;font-family:system-ui,sans-serif;min-height:46px}
+  .results{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted);min-height:18px;margin-bottom:8px}
+  .hero{height:210px;border-radius:16px;margin:10px 0 18px;background:
+     radial-gradient(circle at 30% 40%,#e9c46a 0 18%,transparent 19%),
+     radial-gradient(circle at 62% 55%,#d4a373 0 26%,transparent 27%),
+     radial-gradient(circle at 75% 30%,#6b7a3a 0 7%,transparent 8%),
+     linear-gradient(135deg,#f4e1c1,#e8c99b)}
+  h1{font-size:clamp(26px,5vw,32px);line-height:1.1;margin:6px 0 6px;text-wrap:balance}
+  .metarow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .meta{font-family:system-ui,sans-serif;color:var(--muted);font-size:14px}
+  .timer{font-family:system-ui,sans-serif;font-size:15px;border:1.5px solid var(--olive);color:var(--olive);background:#fff;border-radius:999px;padding:9px 16px;min-height:44px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .timer.run{background:var(--olive);color:#fff}
+  h2{font-size:20px;margin:22px 0 8px}
+  ul.ing li,ol.steps li{margin:6px 0;line-height:1.5}
+  .tip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-style:italic;color:var(--muted)}
+  .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .more div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+  footer{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-top:30px;text-align:center}
+  .langs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .langs button{border:0;background:none;color:var(--muted);padding:8px 6px;font-size:13px;min-height:36px}
+  .langs button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline}
+
+  /* ---------- Help mode ---------- */
+  .layer{display:none;position:fixed;inset:0;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;z-index:10}
+  #help{background:var(--safe-bg);color:var(--safe-ink)}
+  body.helpmode #help, body.sosmode #sos, body.orgmode #org{display:block}
+  body.helpmode #recipe, body.sosmode #recipe, body.orgmode #recipe{display:none}
+  .hbar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--safe-bg);border-bottom:1px solid #dcd7ee;z-index:2}
+  .hbar .t{font-weight:600;font-size:15px}
+  .hbar select{padding:6px 8px;border-radius:8px;border:1px solid #d6d0ea;background:#fff;font-size:14px;min-height:36px}
+  .exit{background:var(--danger);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px;min-height:44px;box-shadow:0 2px 8px rgba(179,38,30,.3);white-space:nowrap}
+  .hwrap{max-width:560px;margin:0 auto;padding:14px 18px 70px}
+  .police{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fdecea;border-radius:14px;padding:10px 14px;color:#7a1a14;font-size:14px;margin-bottom:6px}
+  .police b{font-size:24px;white-space:nowrap}
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.screen.on{animation:none}}
+  .h1{font-size:24px;font-weight:700;margin:10px 0 8px;line-height:1.2}
+  .lead{font-size:16px;line-height:1.55;color:#4a4566}
+  .note{background:var(--safe-soft);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.5;margin:14px 0}
+  .btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:var(--safe-accent);color:#fff;font-size:16px;font-weight:600;margin-top:12px;min-height:48px}
+  .btn.ghost{background:#fff;color:var(--safe-accent);border:1.5px solid var(--safe-accent)}
+  .btn:disabled{opacity:.6}
+  .q{font-weight:600;margin:20px 0 8px;font-size:16px}
+  label.opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #e2def0;border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;line-height:1.4}
+  label.opt input{margin-top:2px;width:20px;height:20px;accent-color:var(--safe-accent);flex:none}
+  label.opt:has(input:checked){border-color:var(--safe-accent);background:#f7f5fd}
+  select.full,input.full{width:100%;padding:13px;border-radius:12px;border:1.5px solid #e2def0;background:#fff;font-size:16px;min-height:48px}
+  .card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;border:1px solid #e2def0}
+  .card h3{margin:0 0 6px;font-size:17px;line-height:1.3}
+  .card p{margin:6px 0;line-height:1.5;font-size:15px;color:#4a4566}
+  .result{border-left:5px solid var(--safe-accent)}
+  .result.high{border-left-color:var(--danger)}
+  .org{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #eee;font-size:14px}
+  .org:first-child{border-top:0}
+  .org b{display:block;font-size:15px}
+  .org small{color:#6d6888}
+  .pill{flex:none;font-size:12px;background:var(--safe-soft);color:var(--safe-accent);border-radius:999px;padding:3px 9px;white-space:nowrap;align-self:center}
+  .tiny{font-size:12px;color:#7d7898;margin-top:8px;line-height:1.4}
+  .sms{background:#e9e9eb;border-radius:18px 18px 18px 4px;padding:10px 14px;display:inline-block;font-size:15px;margin:6px 0;color:#111;max-width:100%}
+  .smsfrom{font-size:12px;color:#777}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row label.opt{flex:1 1 150px;margin:4px 0}
+  .ok{background:#e8f5ec;border-radius:14px;padding:14px;color:#1e5b33;font-size:15px;line-height:1.5;margin-top:12px;display:none}
+  .link{background:none;border:0;color:var(--safe-accent);font-weight:600;padding:10px 0;font-size:15px;text-decoration:underline;min-height:44px}
+  .back{background:none;border:0;color:var(--safe-accent);font-weight:600;padding:6px 0;font-size:15px;min-height:40px}
+  .demo{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;color:#8a85a3;background:inherit;padding:6px}
+
+  /* ---------- SOS ---------- */
+  #sos{background:#2a0f0d;color:#fff}
+  .soswrap{max-width:520px;margin:0 auto;padding:24px 20px 60px;text-align:center}
+  .sosT{font-size:15px;letter-spacing:.02em;opacity:.85;margin-top:18px}
+  .sosNum{font-size:clamp(64px,22vw,110px);font-weight:800;line-height:1;margin:10px 0 4px}
+  .sosCall{font-size:20px;font-weight:600;margin-bottom:22px}
+  .sosItem{display:flex;gap:10px;text-align:left;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.45}
+  .sosItem span{color:#7ee2a8;font-weight:800}
+  #sos .exit{margin-top:22px;background:#fff;color:#2a0f0d;box-shadow:none}
+  .sosHint{font-size:13px;opacity:.7;margin-top:12px}
+
+  /* ---------- Organisation view (demo) ---------- */
+  #org{background:#f4f6f8;color:#1d2530}
+  .obar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#1d2530;color:#fff}
+  .obar b{font-size:15px}
+  .obar small{display:block;opacity:.7;font-size:12px}
+  .obar button{background:#fff;color:#1d2530;border:0;border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
+  .owrap{max-width:620px;margin:0 auto;padding:16px 16px 60px}
+  .req{background:#fff;border-radius:16px;border:1px solid #dfe4ea;padding:16px;margin:12px 0}
+  .reqhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+  .badge{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .badge.high{background:#fdecea;color:#a1231b}.badge.med{background:#fff4dc;color:#8a5a00}.badge.low{background:#e8f5ec;color:#1e5b33}
+  .kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;font-size:14px;line-height:1.4}
+  .kv dt{color:#5b6673}.kv dd{margin:0;font-weight:600}
+  .priv{background:#eef3f8;border-radius:12px;padding:10px 12px;font-size:13px;color:#33414f;margin-top:12px;line-height:1.45}
+  .obtn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#1d2530;color:#fff;font-weight:600;font-size:15px;min-height:48px}
+  .phone{max-width:300px;margin:16px auto 0;background:#111;border-radius:30px;padding:14px}
+  .phone .scr{background:#fff;border-radius:20px;padding:16px 12px;min-height:150px}
+  .waiting{font-size:13px;color:#5b6673;text-align:center;margin-top:10px;line-height:1.45}
+</style>
+</head>
+<body>
+
+<!-- =================== DISGUISE: recipe site =================== -->
+<div id="recipe" class="wrap">
+  <header class="site">
+    <div class="logo">Nana's <span>Kitchen</span></div>
+    <nav><span data-t="nav1"></span><span data-t="nav2"></span><span data-t="nav3"></span></nav>
+  </header>
+
+  <form class="search" id="searchForm" autocomplete="off">
+    <input id="q" type="search" data-ph="searchPh" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit" data-t="searchBtn"></button>
+  </form>
+  <div class="results" id="results" aria-live="polite"></div>
+
+  <div class="hero" role="img" aria-label="Byrek"></div>
+  <h1 data-t="title"></h1>
+  <div class="metarow">
+    <div class="meta"><span data-t="meta"></span> · ★★★★★ (214)</div>
+    <button class="timer" id="timer" type="button" aria-label="Bake timer">⏱ 45:00</button>
+  </div>
+
+  <h2 data-t="ingH"></h2>
+  <ul class="ing" id="ing"></ul>
+  <h2 data-t="methodH"></h2>
+  <ol class="steps" id="steps"></ol>
+  <div class="tip" data-t="tip"></div>
+
+  <h2 data-t="moreH"></h2>
+  <div class="more" id="more"></div>
+
+  <footer>
+    <div class="langs" id="langs"></div>
+    © Nana's Kitchen · <span data-t="footer"></span>
+  </footer>
+</div>
+
+<!-- =================== HIDDEN HELP MODE =================== -->
+<div id="help" class="layer">
+  <div class="hbar">
+    <span class="t" data-t="barTitle"></span>
+    <select id="helpLang" aria-label="Language"></select>
+    <button class="exit" data-exit data-t="exit"></button>
+  </div>
+
+  <div class="hwrap">
+    <div class="police"><span data-t="policeTop"></span><b id="policeNum">192</b></div>
+
+    <section class="screen on" id="s-welcome">
+      <div class="h1" data-t="w1"></div>
+      <p class="lead" data-t="w2"></p>
+      <div class="note" data-t="w3"></div>
+      <button class="btn" data-go="s-check" data-t="btnCheck"></button>
+      <button class="btn ghost" data-go="s-plan" data-t="btnPlan"></button>
+    </section>
+
+    <section class="screen" id="s-check">
+      <button class="back" data-go="s-welcome" data-t="back"></button>
+      <div class="h1" data-t="chkH"></div>
+      <p class="lead" data-t="chkLead"></p>
+      <div id="signs"></div>
+
+      <div class="q" data-t="qCountry"></div>
+      <select id="country" class="full"></select>
+
+      <div class="q" data-t="qContact"></div>
+      <div class="row">
+        <label class="opt"><input type="radio" name="contact" value="no" checked><span data-t="cNo"></span></label>
+        <label class="opt"><input type="radio" name="contact" value="sms"><span data-t="cSms"></span></label>
+      </div>
+      <button class="btn" id="seeOptions" data-t="seeOpt"></button>
+    </section>
+
+    <section class="screen" id="s-result">
+      <button class="back" data-go="s-check" data-t="back"></button>
+      <div class="card result" id="resultCard"></div>
+
+      <div class="card" id="contactCard">
+        <h3 data-t="contactH"></h3>
+        <p data-t="contactP"></p>
+        <div class="smsfrom" data-t="smsFrom"></div>
+        <div class="sms" data-t="smsText"></div>
+        <div class="q" data-t="phoneL"></div>
+        <input class="full" id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+383 4X XXX XXX">
+        <div class="q" data-t="whenQ"></div>
+        <div class="row">
+          <label class="opt"><input type="radio" name="when" value="morning" checked><span data-t="wMorning"></span></label>
+          <label class="opt"><input type="radio" name="when" value="afternoon"><span data-t="wAfternoon"></span></label>
+        </div>
+        <button class="btn" id="requestBtn" data-t="reqBtn"></button>
+        <div class="ok" id="okMsg"></div>
+        <button class="link" id="toOrg" style="display:none" data-t="toOrg"></button>
+      </div>
+
+      <div class="card">
+        <h3 id="orgTitle"></h3>
+        <div id="orgs"></div>
+        <div class="tiny" data-t="orgsNote"></div>
+      </div>
+
+      <button class="btn ghost" data-go="s-plan" data-t="planBtn"></button>
+    </section>
+
+    <section class="screen" id="s-plan">
+      <button class="back" data-go="s-welcome" data-t="back"></button>
+      <div class="h1" data-t="planH"></div>
+      <div id="plan"></div>
+      <button class="btn" data-go="s-welcome" data-t="backStart"></button>
+    </section>
+  </div>
+  <div class="demo" data-t="demoFoot"></div>
+</div>
+
+<!-- =================== SOS (hold the kitchen timer 3 s) =================== -->
+<div id="sos" class="layer" role="alertdialog" aria-labelledby="sosCall">
+  <div class="soswrap">
+    <div class="sosT" data-t="sosTitle"></div>
+    <div class="sosNum" id="sosNum">192</div>
+    <div class="sosCall" id="sosCall" data-t="sosCall"></div>
+    <div class="sosItem"><span>✓</span><div data-t="sosLoc"></div></div>
+    <div class="sosItem"><span>✓</span><div data-t="sosOrg"></div></div>
+    <button class="exit" data-exit data-t="exit"></button>
+    <div class="sosHint" data-t="sosHint"></div>
+  </div>
+</div>
+
+<!-- =================== ORGANISATION VIEW (demo of the other side) =================== -->
+<div id="org" class="layer">
+  <div class="obar">
+    <div><b>Counsellor dashboard</b><small>Demo · what a partner organisation sees</small></div>
+    <button id="orgBack" type="button">← User view</button>
+  </div>
+  <div class="owrap">
+    <div class="req">
+      <div class="reqhead"><b id="reqId">New request #2741 · just now</b><span class="badge" id="reqRisk"></span></div>
+      <dl class="kv">
+        <dt>Country</dt><dd id="reqCountry"></dd>
+        <dt>Language</dt><dd id="reqLang"></dd>
+        <dt>She reported</dt><dd id="reqSigns"></dd>
+        <dt>Safe time</dt><dd id="reqWhen"></dd>
+        <dt>Channel</dt><dd>Disguised SMS as “<span id="reqFrom"></span>”</dd>
+      </dl>
+      <div class="priv">No name, no messages, no location and no browsing data are shared. The organisation only sees what she chose to send.</div>
+      <button class="obtn" id="sendSms" type="button">Send disguised SMS</button>
+      <div id="sent" style="display:none">
+        <div class="phone"><div class="scr">
+          <div class="smsfrom" id="pFrom"></div>
+          <div class="sms" id="pText"></div>
+        </div></div>
+        <p class="waiting">Sent (simulated). Waiting for her reply.<br>If she doesn't reply, the counsellor never calls.</p>
+      </div>
+    </div>
+  </div>
+  <div class="demo">Prototype · simulated data · in a real pilot this connects to a partner such as a shelter or helpline</div>
+</div>
+
+<script>
+{
+  /* ================= TEXT (all languages in one place) ================= */
+  const L = {
+    en:{name:'English', nav1:'Pies',nav2:'Soups',nav3:'Desserts', searchPh:'Search recipes…', searchBtn:'Search',
+      found:q=>`3 recipes found for “${q}”`,
+      title:"Spinach Byrek, the way Nana made it", meta:'Prep 30 min · Bake 45 min · Serves 6',
+      ingH:'Ingredients', methodH:'Method', moreH:'You might also like', footer:'Home recipes from the Balkans',
+      ing:['500 g filo pastry','400 g fresh spinach, chopped','250 g white cheese, crumbled','3 eggs','200 ml yoghurt','100 ml sunflower oil','1 small onion, salt and pepper'],
+      steps:['Soften the onion in a little oil, add the spinach and let it wilt. Let it cool.','Mix the cheese, two eggs and half the yoghurt, then stir in the spinach.','Layer half the pastry in an oiled tray, brushing every second sheet with oil.','Add the filling, cover with the rest of the pastry and cut into portions.','Pour over the last egg whisked with the remaining yoghurt. Bake at 190 °C for 45 minutes.'],
+      tip:"Nana's tip: let it rest under a clean towel for 10 minutes.",
+      more:['Tavë kosi','Meat pie','Apple pie'],
+      barTitle:'You are safe here', exit:'✕ Exit', policeTop:'In immediate danger? Police:',
+      w1:'This is a private space.', w2:'Nothing you do here is saved: no account, no history, nothing on your device.',
+      w3:'If someone comes in, tap ✕ Exit or press Esc. You go straight back to the recipe. This page also hides itself after 60 seconds without activity, or if you switch apps.',
+      btnCheck:"Help me understand what's happening", btnPlan:'I just need safety steps', back:'← Back',
+      chkH:'Is any of this happening to you?', chkLead:'Tick whatever is true. There are no wrong answers.',
+      signs:['My partner checks my phone, messages or search history','They want to know where I am at all times','They control who I see or talk to','They control my money or documents','They threaten me or my children','They have hit, pushed or physically hurt me'],
+      qCountry:'Where do you live?', countries:{AL:'Albania',BA:'Bosnia and Herzegovina',XK:'Kosovo',ME:'Montenegro',MK:'North Macedonia',RS:'Serbia'},
+      qContact:'Is it safe for someone to contact you?', cNo:'Not right now', cSms:'Yes, with a disguised message', seeOpt:'See my options',
+      highH:'What you describe is violence.', highP:'Threats and physical harm are serious, and they often get worse over time. You are right to look for help.',
+      notFault:'It is not your fault. Nothing you did or said makes it okay for someone to hurt you.',
+      ctrlH:'These are signs of controlling behaviour.', ctrlP:'Checking your phone, tracking you or cutting you off from people is a form of abuse, even without physical violence. It can be an early warning sign.',
+      notFault2:'It is not your fault, and you deserve to feel free and safe.',
+      noneH:'Thank you for checking in.', noneP:'Even if nothing on the list fits, your feelings matter. If something feels wrong, you can still talk to someone in confidence.',
+      contactH:'Talk to a counsellor, without a call in your log', contactP:"You don't call anyone. A trained counsellor contacts you at a time you choose, with a message that looks ordinary:",
+      smsFrom:'Pharmacy', smsText:'Your order is ready for pick-up. Reply YES to confirm a time.',
+      phoneL:'Phone number (demo: not sent or stored)', whenQ:'When is it safe?', wMorning:'Weekday mornings', wAfternoon:'Afternoons',
+      reqBtn:'Request a safe contact', whenTxt:{morning:'on a weekday morning',afternoon:'in the afternoon'},
+      reqOk:(w,f)=>`<b>Request sent (simulated).</b> A counsellor will message you ${w} as “${f}”. Reply only if it is safe. If you don't reply, they won't call.`,
+      toOrg:'Demo: see what the organisation receives →',
+      orgsH:c=>`Support in ${c}`, orgsNote:"From the SheSafe stakeholder database. Check the organisation's own channels before contacting it.",
+      tShelter:'Shelter', tNgo:'Support organisation', tLocal:'Local', tNational:'National',
+      planBtn:'Safety steps for today', planH:'Small steps that keep you safer', backStart:'Back to start',
+      plan:[['Agree a code word','Choose a word with one person you trust. If you send it, they know to call the police or come to you.'],['Keep important things together',"ID, your child's documents, some money, medicine and a charger, ideally at a trusted person's home."],['Memorise one number','Learn one helpline number by heart, so you never need to search for it on your phone.'],['Know your safest room','If violence starts, avoid the kitchen and bathroom. Go to a room with a way out, and keep your child close.'],['Leave no trace','This page saves nothing. If you search elsewhere, use a private window. Your history only shows a recipe.']],
+      demoFoot:'Prototype for the SheSafe Online Hackathon · demo · not an emergency service',
+      sosTitle:'Emergency mode', sosCall:'Call the police now', sosLoc:'Your location was shared with your trusted contact (simulated)', sosOrg:'A silent alert was sent to a support organisation (simulated)', sosHint:'To hide this screen, tap ✕ Exit or press Esc.'},
+
+    sq:{name:'Shqip', nav1:'Pite',nav2:'Supa',nav3:'Ëmbëlsira', searchPh:'Kërko receta…', searchBtn:'Kërko',
+      found:q=>`U gjetën 3 receta për “${q}”`,
+      title:'Byrek me spinaq, si e bënte gjyshja', meta:'Përgatitja 30 min · Pjekja 45 min · 6 racione',
+      ingH:'Përbërësit', methodH:'Përgatitja', moreH:"Mund t'ju pëlqejnë edhe", footer:'Receta shtëpie nga Ballkani',
+      ing:['500 g peta','400 g spinaq i freskët, i grirë','250 g djathë i bardhë, i thërrmuar','3 vezë','200 ml kos','100 ml vaj luledielli','1 qepë e vogël, kripë dhe piper'],
+      steps:['Kaurdise qepën me pak vaj, shto spinaqin dhe lëre të zbutet. Lëre të ftohet.','Përziej djathin, dy vezë dhe gjysmën e kosit, pastaj shto spinaqin.','Shtro gjysmën e petëve në një tavë të lyer me vaj, duke lyer çdo të dytën petë.','Shto mbushjen, mbuloje me petët e mbetura dhe prije në copa.','Hidh sipër vezën e fundit të rrahur me kosin e mbetur. Piqe në 190 °C për 45 minuta.'],
+      tip:'Këshilla e gjyshes: lëre të pushojë 10 minuta nën një peshqir të pastër.',
+      more:['Tavë kosi','Pite me mish','Pite me mollë'],
+      barTitle:'Këtu je e sigurt', exit:'✕ Dil', policeTop:'Në rrezik të menjëhershëm? Policia:',
+      w1:'Kjo është një hapësirë private.', w2:'Asgjë që bën këtu nuk ruhet: pa llogari, pa histori, asgjë në pajisjen tënde.',
+      w3:'Nëse hyn dikush, prek ✕ Dil ose shtyp Esc. Kthehesh menjëherë te receta. Faqja fshihet vetë edhe pas 60 sekondash pa aktivitet, ose kur ndërron aplikacion.',
+      btnCheck:'Më ndihmo të kuptoj çfarë po ndodh', btnPlan:'Më duhen vetëm hapat e sigurisë', back:'← Kthehu',
+      chkH:'A po të ndodh ndonjë nga këto?', chkLead:'Shëno çfarë është e vërtetë. Nuk ka përgjigje të gabuara.',
+      signs:['Partneri ma kontrollon telefonin, mesazhet ose historinë e kërkimeve','Do të dijë ku jam në çdo moment','Kontrollon me kë takohem ose flas','Kontrollon paratë ose dokumentet e mia','Më kërcënon mua ose fëmijët e mi','Më ka goditur, shtyrë ose lënduar fizikisht'],
+      qCountry:'Ku jeton?', countries:{AL:'Shqipëri',BA:'Bosnjë e Hercegovinë',XK:'Kosovë',ME:'Mal i Zi',MK:'Maqedoni e Veriut',RS:'Serbi'},
+      qContact:'A është e sigurt që dikush të të kontaktojë?', cNo:'Jo tani', cSms:'Po, me një mesazh të maskuar', seeOpt:'Shiko opsionet e mia',
+      highH:'Ajo që përshkruan është dhunë.', highP:'Kërcënimet dhe lëndimi fizik janë serioze dhe shpesh përkeqësohen me kohën. Ke të drejtë që kërkon ndihmë.',
+      notFault:'Nuk është faji yt. Asgjë që ke bërë apo thënë nuk e justifikon që dikush të të lëndojë.',
+      ctrlH:'Këto janë shenja të sjelljes kontrolluese.', ctrlP:'Kontrollimi i telefonit, ndjekja ose izolimi nga njerëzit është formë abuzimi, edhe pa dhunë fizike. Mund të jetë shenjë e hershme paralajmëruese.',
+      notFault2:'Nuk është faji yt, dhe meriton të ndihesh e lirë dhe e sigurt.',
+      noneH:'Faleminderit që kontrollove.', noneP:'Edhe nëse asgjë nga lista nuk përputhet, ndjenjat e tua kanë rëndësi. Nëse diçka nuk të duket në rregull, mund të flasësh me dikë në konfidencë.',
+      contactH:'Fol me një këshilltare, pa thirrje në listën e thirrjeve', contactP:'Ti nuk telefonon askënd. Një këshilltare e trajnuar të kontakton në kohën që zgjedh ti, me një mesazh që duket i zakonshëm:',
+      smsFrom:'Barnatorja', smsText:"Porosia juaj është gati për t'u marrë. Përgjigjuni PO për të konfirmuar orarin.",
+      phoneL:'Numri i telefonit (demo: nuk dërgohet e as ruhet)', whenQ:'Kur është e sigurt?', wMorning:'Mëngjeseve gjatë javës', wAfternoon:'Pasditeve',
+      reqBtn:'Kërko një kontakt të sigurt', whenTxt:{morning:'një mëngjes gjatë javës',afternoon:'një pasdite'},
+      reqOk:(w,f)=>`<b>Kërkesa u dërgua (e simuluar).</b> Një këshilltare do të të shkruajë ${w} si “${f}”. Përgjigju vetëm nëse është e sigurt. Nëse nuk përgjigjesh, nuk do të të telefonojnë.`,
+      toOrg:'Demo: shiko çfarë merr organizata →',
+      orgsH:c=>`Mbështetje – ${c}`, orgsNote:'Nga databaza e aktorëve SheSafe. Kontrollo kanalet e organizatës para se ta kontaktosh.',
+      tShelter:'Strehimore', tNgo:'Organizatë mbështetëse', tLocal:'Lokale', tNational:'Kombëtare',
+      planBtn:'Hapat e sigurisë për sot', planH:'Hapa të vegjël që të mbajnë më të sigurt', backStart:'Kthehu në fillim',
+      plan:[['Merrni vesh një fjalë kodi','Zgjidh një fjalë me një person të besuar. Nëse ia dërgon, e di që duhet të thërrasë policinë ose të vijë te ti.'],['Mbaji gjërat e rëndësishme bashkë','Letërnjoftimin, dokumentet e fëmijës, pak para, ilaçet dhe një karikues, mundësisht te një person i besuar.'],['Mbaje mend një numër','Mëso përmendësh një numër ndihme, që të mos të duhet ta kërkosh në telefon.'],['Njih dhomën më të sigurt','Nëse fillon dhuna, shmang kuzhinën dhe banjën. Shko në një dhomë me rrugëdalje dhe mbaje fëmijën afër.'],['Mos lër gjurmë','Kjo faqe nuk ruan asgjë. Nëse kërkon diku tjetër, përdor dritare private. Historia jote tregon vetëm një recetë.']],
+      demoFoot:'Prototip për Hackathonin SheSafe Online · demo · nuk është shërbim emergjent',
+      sosTitle:'Modaliteti emergjent', sosCall:'Thirr policinë tani', sosLoc:'Lokacioni yt u nda me kontaktin tënd të besuar (e simuluar)', sosOrg:'Një sinjal i heshtur u dërgua te një organizatë mbështetëse (e simuluar)', sosHint:'Për ta fshehur këtë ekran, prek ✕ Dil ose shtyp Esc.'},
+
+    mk:{name:'Македонски', nav1:'Пити',nav2:'Супи',nav3:'Десерти', searchPh:'Пребарај рецепти…', searchBtn:'Барај',
+      found:q=>`Пронајдени 3 рецепти за „${q}“`,
+      title:'Бурек со спанаќ, како што го правеше баба', meta:'Подготовка 30 мин · Печење 45 мин · 6 порции',
+      ingH:'Состојки', methodH:'Подготовка', moreH:'Можеби ќе ви се допадне и', footer:'Домашни рецепти од Балканот',
+      ing:['500 г кори за пита','400 г свеж спанаќ, исечкан','250 г бело сирење, издробено','3 јајца','200 мл јогурт','100 мл сончогледово масло','1 мал кромид, сол и бибер'],
+      steps:['Пропржи го кромидот на малку масло, додај го спанаќот и остави да омекне. Олади.','Измешај го сирењето, две јајца и половина од јогуртот, па додај го спанаќот.','Нареди половина од корите во подмачкана тава, премачкувајќи ја секоја втора кора.','Стави го филот, покриј со останатите кори и исечи на парчиња.','Прелиј со последното јајце изматено со остатокот јогурт. Печи на 190 °C околу 45 минути.'],
+      tip:'Совет од баба: остави ја да отстои 10 минути под чиста крпа.',
+      more:['Тава со јогурт','Пита со месо','Пита со јаболка'],
+      barTitle:'Тука си безбедна', exit:'✕ Излез', policeTop:'Во непосредна опасност? Полиција:',
+      w1:'Ова е приватен простор.', w2:'Ништо што правиш тука не се зачувува: без профил, без историја, ништо на твојот уред.',
+      w3:'Ако некој влезе, допри ✕ Излез или притисни Esc. Веднаш се враќаш на рецептот. Страницата се крие сама и по 60 секунди без активност или кога ќе смениш апликација.',
+      btnCheck:'Помогни ми да разберам што се случува', btnPlan:'Ми требаат само чекори за безбедност', back:'← Назад',
+      chkH:'Дали нешто од ова ти се случува?', chkLead:'Означи што е точно. Нема погрешни одговори.',
+      signs:['Партнерот ми го проверува телефонот, пораките или историјата на пребарување','Сака да знае каде сум во секој момент','Контролира со кого се гледам или зборувам','Ги контролира моите пари или документи','Ми се заканува мене или на моите деца','Ме удрил, турнал или физички повредил'],
+      qCountry:'Каде живееш?', countries:{AL:'Албанија',BA:'Босна и Херцеговина',XK:'Косово',ME:'Црна Гора',MK:'Северна Македонија',RS:'Србија'},
+      qContact:'Дали е безбедно некој да те контактира?', cNo:'Не сега', cSms:'Да, со маскирана порака', seeOpt:'Види ги моите опции',
+      highH:'Тоа што го опишуваш е насилство.', highP:'Заканите и физичкото повредување се сериозни и често се влошуваат со текот на времето. Правилно е што бараш помош.',
+      notFault:'Не е твоја вина. Ништо што си направила или кажала не оправдува некој да те повредува.',
+      ctrlH:'Ова се знаци на контролирачко однесување.', ctrlP:'Проверувањето на телефонот, следењето или одделувањето од луѓето е форма на злоупотреба, дури и без физичко насилство. Може да биде ран предупредувачки знак.',
+      notFault2:'Не е твоја вина и заслужуваш да се чувствуваш слободна и безбедна.',
+      noneH:'Ти благодариме што провери.', noneP:'Дури и ако ништо од листата не одговара, твоите чувства се важни. Ако нешто не ти изгледа во ред, сепак можеш доверливо да разговараш со некого.',
+      contactH:'Разговарај со советничка, без повик во листата на повици', contactP:'Ти не повикуваш никого. Обучена советничка те контактира во време што ти ќе го избереш, со порака што изгледа обично:',
+      smsFrom:'Аптека', smsText:'Вашата нарачка е подготвена за подигнување. Одговорете ДА за да потврдите термин.',
+      phoneL:'Телефонски број (демо: не се испраќа ниту зачувува)', whenQ:'Кога е безбедно?', wMorning:'Работни денови наутро', wAfternoon:'Попладне',
+      reqBtn:'Побарај безбеден контакт', whenTxt:{morning:'во работен ден наутро',afternoon:'попладне'},
+      reqOk:(w,f)=>`<b>Барањето е испратено (симулирано).</b> Советничка ќе ти пише ${w} како „${f}“. Одговори само ако е безбедно. Ако не одговориш, нема да те повикаат.`,
+      toOrg:'Демо: види што добива организацијата →',
+      orgsH:c=>`Поддршка – ${c}`, orgsNote:'Од базата на актери SheSafe. Провери ги каналите на организацијата пред да ја контактираш.',
+      tShelter:'Засолниште', tNgo:'Организација за поддршка', tLocal:'Локално', tNational:'Национално',
+      planBtn:'Чекори за безбедност за денес', planH:'Мали чекори што те чуваат побезбедна', backStart:'Назад на почеток',
+      plan:[['Договорете коден збор','Избери збор со една личност на која ѝ веруваш. Ако го испратиш, знае да повика полиција или да дојде кај тебе.'],['Чувај ги важните работи заедно','Лична карта, документите на детето, малку пари, лекови и полнач, најдобро кај личност на која ѝ веруваш.'],['Запамети еден број','Научи напамет еден број за помош, за никогаш да не мораш да го бараш на телефонот.'],['Знај ја најбезбедната соба','Ако започне насилство, избегнувај ја кујната и бањата. Оди во соба со излез и држи го детето блиску.'],['Не оставај траги','Оваа страница не зачувува ништо. Ако пребаруваш на друго место, користи приватен прозорец. Историјата покажува само рецепт.']],
+      demoFoot:'Прототип за SheSafe Online хакатон · демо · не е итна служба',
+      sosTitle:'Итен режим', sosCall:'Повикај полиција сега', sosLoc:'Твојата локација е споделена со твојот доверлив контакт (симулирано)', sosOrg:'Тивко известување е испратено до организација за поддршка (симулирано)', sosHint:'За да го скриеш овој екран, допри ✕ Излез или притисни Esc.'},
+
+    bs:{name:'BCMS', nav1:'Pite',nav2:'Supe',nav3:'Deserti', searchPh:'Pretraži recepte…', searchBtn:'Traži',
+      found:q=>`Pronađena 3 recepta za „${q}“`,
+      title:'Pita zeljanica, kao što ju je baka pravila', meta:'Priprema 30 min · Pečenje 45 min · 6 porcija',
+      ingH:'Sastojci', methodH:'Priprema', moreH:'Možda će vam se svidjeti i', footer:'Domaći recepti s Balkana',
+      ing:['500 g kora za pitu','400 g svježeg špinata, sjeckanog','250 g bijelog sira, izmrvljenog','3 jaja','200 ml jogurta','100 ml suncokretovog ulja','1 manji luk, so i biber'],
+      steps:['Propirjaj luk na malo ulja, dodaj špinat i pusti da omekša. Ohladi.','Pomiješaj sir, dva jaja i pola jogurta, pa dodaj špinat.','Poslaži pola kora u nauljenu tepsiju, premazujući svaku drugu koru uljem.','Dodaj fil, pokrij ostatkom kora i izreži na komade.','Prelij posljednjim jajetom umućenim s ostatkom jogurta. Peci na 190 °C oko 45 minuta.'],
+      tip:'Bakin savjet: pusti je da odstoji 10 minuta pod čistom krpom.',
+      more:['Tava s jogurtom','Burek s mesom','Pita od jabuka'],
+      barTitle:'Ovdje si sigurna', exit:'✕ Izlaz', policeTop:'U neposrednoj opasnosti? Policija:',
+      w1:'Ovo je privatan prostor.', w2:'Ništa što radiš ovdje se ne čuva: bez računa, bez historije, ništa na tvom uređaju.',
+      w3:'Ako neko uđe, dodirni ✕ Izlaz ili pritisni Esc. Odmah se vraćaš na recept. Stranica se sama skriva i nakon 60 sekundi bez aktivnosti ili kada promijeniš aplikaciju.',
+      btnCheck:'Pomozi mi da razumijem šta se dešava', btnPlan:'Trebaju mi samo koraci za sigurnost', back:'← Nazad',
+      chkH:'Da li ti se dešava nešto od ovoga?', chkLead:'Označi šta je tačno. Nema pogrešnih odgovora.',
+      signs:['Partner mi provjerava telefon, poruke ili historiju pretraživanja','Želi znati gdje sam u svakom trenutku','Kontroliše s kim se viđam ili razgovaram','Kontroliše moj novac ili dokumente','Prijeti meni ili mojoj djeci','Udario me, gurnuo ili fizički povrijedio'],
+      qCountry:'Gdje živiš?', countries:{AL:'Albanija',BA:'Bosna i Hercegovina',XK:'Kosovo',ME:'Crna Gora',MK:'Sjeverna Makedonija',RS:'Srbija'},
+      qContact:'Da li je sigurno da te neko kontaktira?', cNo:'Ne sada', cSms:'Da, maskiranom porukom', seeOpt:'Pogledaj moje opcije',
+      highH:'To što opisuješ je nasilje.', highP:'Prijetnje i fizičko povređivanje su ozbiljni i često se s vremenom pogoršavaju. Ispravno je što tražiš pomoć.',
+      notFault:'Nije tvoja krivica. Ništa što si uradila ili rekla ne opravdava to što te neko povređuje.',
+      ctrlH:'Ovo su znakovi kontrolirajućeg ponašanja.', ctrlP:'Provjeravanje telefona, praćenje ili odvajanje od ljudi je oblik zlostavljanja, čak i bez fizičkog nasilja. Može biti rani znak upozorenja.',
+      notFault2:'Nije tvoja krivica i zaslužuješ da se osjećaš slobodno i sigurno.',
+      noneH:'Hvala što si provjerila.', noneP:'Čak i ako ništa s liste ne odgovara, tvoja osjećanja su važna. Ako ti nešto ne izgleda u redu, ipak možeš povjerljivo razgovarati s nekim.',
+      contactH:'Razgovaraj sa savjetnicom, bez poziva u listi poziva', contactP:'Ti nikoga ne zoveš. Obučena savjetnica te kontaktira u vrijeme koje izabereš, porukom koja izgleda obično:',
+      smsFrom:'Apoteka', smsText:'Vaša narudžba je spremna za preuzimanje. Odgovorite DA da potvrdite termin.',
+      phoneL:'Broj telefona (demo: ne šalje se niti čuva)', whenQ:'Kada je sigurno?', wMorning:'Radnim danima ujutro', wAfternoon:'Poslijepodne',
+      reqBtn:'Zatraži siguran kontakt', whenTxt:{morning:'radnim danom ujutro',afternoon:'poslijepodne'},
+      reqOk:(w,f)=>`<b>Zahtjev je poslan (simulirano).</b> Savjetnica će ti pisati ${w} kao „${f}“. Odgovori samo ako je sigurno. Ako ne odgovoriš, neće te zvati.`,
+      toOrg:'Demo: pogledaj šta prima organizacija →',
+      orgsH:c=>`Podrška – ${c}`, orgsNote:'Iz SheSafe baze aktera. Provjeri kanale organizacije prije nego što je kontaktiraš.',
+      tShelter:'Sigurna kuća', tNgo:'Organizacija za podršku', tLocal:'Lokalno', tNational:'Nacionalno',
+      planBtn:'Koraci za sigurnost za danas', planH:'Mali koraci koji te čuvaju sigurnijom', backStart:'Nazad na početak',
+      plan:[['Dogovorite šifru','Izaberi riječ s osobom kojoj vjeruješ. Ako je pošalješ, zna da treba zvati policiju ili doći do tebe.'],['Drži važne stvari zajedno','Ličnu kartu, dokumente djeteta, nešto novca, lijekove i punjač, najbolje kod osobe kojoj vjeruješ.'],['Zapamti jedan broj','Nauči napamet jedan broj za pomoć, da ga nikad ne moraš tražiti na telefonu.'],['Znaj najsigurniju sobu','Ako nasilje počne, izbjegavaj kuhinju i kupatilo. Idi u sobu s izlazom i drži dijete blizu.'],['Ne ostavljaj tragove','Ova stranica ništa ne čuva. Ako pretražuješ negdje drugdje, koristi privatni prozor. Historija pokazuje samo recept.']],
+      demoFoot:'Prototip za SheSafe Online hakaton · demo · nije hitna služba',
+      sosTitle:'Hitni režim', sosCall:'Pozovi policiju odmah', sosLoc:'Tvoja lokacija je podijeljena s tvojim pouzdanim kontaktom (simulirano)', sosOrg:'Tiho upozorenje je poslano organizaciji za podršku (simulirano)', sosHint:'Da sakriješ ovaj ekran, dodirni ✕ Izlaz ili pritisni Esc.'}
+  };
+
+  /* Secret words: typed in the recipe search, each opens help in its language */
+  const WORDS = {cinnamon:'en', 'kanellë':'sq', kanelle:'sq', 'цимет':'mk', cimet:'bs'};
+  /* Police numbers for the six Western Balkan economies */
+  const POLICE = {AL:'129',BA:'122',XK:'192',ME:'122',MK:'192',RS:'192'};
+  const DEFAULT_COUNTRY = {en:'XK',sq:'XK',mk:'MK',bs:'BA'};
+  /* Responder organisations from the SheSafe stakeholder database (shesafe.online/baza-aktera) */
+  const ORGS = {
+    AL:[['National Shelter for Domestic Violence Victims (Tirana)','s','n',''],['Albanian Women\'s Empowerment Network (AWEN)','g','n','awenetwork.org'],['Albanian Safer Internet Centre (iSIGURT.AL) – CRCA/ECPAT Albania','g','n','crca.al']],
+    BA:[['Medica Zenica','g','n','medicazenica.org'],['Vive Žene Tuzla','g','n','vivezene.org'],['Safe House Sarajevo','s','l','sigurnakuca.ba']],
+    XK:[['Medica Kosovo','g','n','medicakosova.org'],['Center for Protection of Women and Children – Prishtina shelter','s','n',''],['Safe House Gjakova','s','l','shtepiaesigurt.com']],
+    ME:[['SOS Podgorica','g','n',''],['Women Rights Center Montenegro','g','n',''],['SOS Hotline Nikšić','g','n','']],
+    MK:[['Crisis Center Skopje','s','l',''],['HERA','g','n',''],['ESE','g','n','']],
+    RS:[['Autonomous Women Center','g','n',''],['SOS Women Center Novi Sad','g','n',''],['Safe House Belgrade','s','l','']]
+  };
+  const ORDER = ['AL','BA','XK','ME','MK','RS'];
+  const IDLE_MS = 60000, HOLD_MS = 3000;
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const body = document.body;
+  const nav = (navigator.language||'en').slice(0,2);
+  let lang = ({sq:'sq',mk:'mk',sr:'bs',bs:'bs',hr:'bs',cnr:'bs'})[nav] || 'en';
+  let lastReq = null;
+
+  /* ================= render text ================= */
+  function render(){
+    const T = L[lang];
+    document.documentElement.lang = lang === 'bs' ? 'sh' : lang;
+    $$('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+    $$('[data-ph]').forEach(el => el.placeholder = T[el.dataset.ph]);
+    $('#ing').innerHTML = T.ing.map(x=>`<li>${esc(x)}</li>`).join('');
+    $('#steps').innerHTML = T.steps.map(x=>`<li>${esc(x)}</li>`).join('');
+    $('#more').innerHTML = T.more.map(x=>`<div>${esc(x)}</div>`).join('');
+    $('#plan').innerHTML = T.plan.map(([h,p],i)=>`<div class="card"><h3>${i+1}. ${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+    // keep ticks when re-rendering signs
+    const ticked = $$('input[name=sign]:checked').map(i=>+i.value);
+    $('#signs').innerHTML = T.signs.map((s,i)=>`<label class="opt"><input type="checkbox" name="sign" value="${i}"${ticked.includes(i)?' checked':''}${i>=4?' data-high="1"':''}><span>${esc(s)}</span></label>`).join('');
+    const cur = $('#country').value || DEFAULT_COUNTRY[lang];
+    $('#country').innerHTML = ORDER.map(c=>`<option value="${c}"${c===cur?' selected':''}>${esc(T.countries[c])}</option>`).join('');
+    $('#langs').innerHTML = Object.keys(L).map(k=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}">${esc(L[k].name)}</button>`).join('');
+    $('#helpLang').innerHTML = Object.keys(L).map(k=>`<option value="${k}"${k===lang?' selected':''}>${esc(L[k].name)}</option>`).join('');
+    updatePolice();
+    if ($('#s-result').classList.contains('on')) showResult(false);
+  }
+  function setLang(k){ lang = k; render(); }
+  $('#langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
+  $('#helpLang').addEventListener('change', e => setLang(e.target.value));
+  function updatePolice(){ const n = POLICE[$('#country').value || DEFAULT_COUNTRY[lang]]; $('#policeNum').textContent = n; $('#sosNum').textContent = n; }
+  $('#country').addEventListener('change', updatePolice);
+
+  /* ================= secret entry ================= */
+  $('#searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = $('#q').value.trim(), term = raw.toLowerCase();
+    if (WORDS[term]) { $('#q').value=''; $('#results').textContent=''; setLang(WORDS[term]); enter('helpmode'); show('s-welcome'); return; }
+    $('#results').textContent = raw ? L[lang].found(raw) : '';
+  });
+
+  function enter(mode){ body.classList.remove('helpmode','sosmode','orgmode'); body.classList.add(mode); resetIdle(); }
+
+  /* ================= quick exit: back to the recipe, wipe everything ================= */
+  function quickExit(){
+    body.classList.remove('helpmode','sosmode','orgmode');
+    $$('#help input[type=checkbox]').forEach(i=>i.checked=false);
+    $('#help input[name=contact][value=no]').checked = true;
+    $('#help input[name=when][value=morning]').checked = true;
+    $('#phone').value = '';
+    $('#okMsg').style.display='none'; $('#toOrg').style.display='none';
+    $('#requestBtn').disabled = false;
+    $('#sent').style.display='none'; $('#sendSms').style.display='block';
+    $('#q').value=''; $('#results').textContent='';
+    lastReq = null; show('s-welcome');
+    try { history.replaceState(null,'',location.pathname + location.search); } catch(_) {}
+    window.scrollTo(0,0);
+    clearTimeout(idleTimer);
+  }
+  $$('[data-exit]').forEach(b => b.addEventListener('click', quickExit));
+  document.addEventListener('keydown', e => { if (e.key==='Escape' && /helpmode|sosmode|orgmode/.test(body.className)) quickExit(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && /helpmode|sosmode/.test(body.className)) quickExit(); });
+  let idleTimer;
+  function resetIdle(){ clearTimeout(idleTimer); if (/helpmode|sosmode/.test(body.className)) idleTimer = setTimeout(quickExit, IDLE_MS); }
+  ['click','keydown','touchstart','scroll','input'].forEach(ev => document.addEventListener(ev, resetIdle, {passive:true, capture:true}));
+
+  /* ================= navigation ================= */
+  function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); $('#help').scrollTo(0,0); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
+
+  /* ================= result ================= */
+  function showResult(go=true){
+    const T = L[lang];
+    const ticked = $$('input[name=sign]:checked');
+    const high = ticked.some(c => c.dataset.high);
+    const c = $('#country').value;
+    const card = $('#resultCard');
+    card.classList.toggle('high', high);
+    const [h,p,f] = high ? [T.highH,T.highP,T.notFault] : ticked.length ? [T.ctrlH,T.ctrlP,T.notFault2] : [T.noneH,T.noneP,''];
+    card.innerHTML = `<h3>${esc(h)}</h3><p>${esc(p)}</p>${f?`<p><b>${esc(f)}</b></p>`:''}`;
+    $('#contactCard').style.display = $('input[name=contact]:checked').value==='sms' ? 'block' : 'none';
+    $('#orgTitle').textContent = T.orgsH(T.countries[c]);
+    $('#orgs').innerHTML = ORGS[c].map(([n,t,cov,web]) =>
+      `<div class="org"><div><b>${esc(n)}</b><small>${esc(t==='s'?T.tShelter:T.tNgo)}${web?' · '+esc(web):''}</small></div><span class="pill">${esc(cov==='l'?T.tLocal:T.tNational)}</span></div>`).join('');
+    if (go) show('s-result');
+  }
+  $('#seeOptions').addEventListener('click', () => showResult(true));
+
+  /* ================= safe contact request (simulated) ================= */
+  $('#requestBtn').addEventListener('click', e => {
+    const T = L[lang];
+    const when = $('input[name=when]:checked').value;
+    const signs = $$('input[name=sign]:checked').map(i=>+i.value);
+    lastReq = {lang, country:$('#country').value, when, signs, high: signs.some(i=>i>=4)};
+    const ok = $('#okMsg');
+    ok.innerHTML = T.reqOk(esc(T.whenTxt[when]), esc(T.smsFrom));
+    ok.style.display='block';
+    $('#toOrg').style.display='block';
+    e.target.disabled = true;
+  });
+
+  /* ================= organisation view (demo) ================= */
+  const SIGN_EN = ['checks her phone and messages','tracks her location','controls who she sees','controls money or documents','threats to her or her children','physical violence'];
+  function openOrg(){
+    const r = lastReq || {lang:'sq', country:'XK', when:'morning', signs:[0,1,5], high:true};
+    const T = L[r.lang];
+    $('#reqRisk').className = 'badge ' + (r.high ? 'high' : r.signs.length ? 'med' : 'low');
+    $('#reqRisk').textContent = r.high ? 'High risk' : r.signs.length ? 'Controlling behaviour' : 'Information';
+    $('#reqCountry').textContent = L.en.countries[r.country];
+    $('#reqLang').textContent = L[r.lang].name;
+    $('#reqSigns').textContent = r.signs.length ? r.signs.map(i=>SIGN_EN[i]).join(', ') : 'nothing selected';
+    $('#reqWhen').textContent = r.when==='morning' ? 'Weekday mornings' : 'Afternoons';
+    $('#reqFrom').textContent = T.smsFrom;
+    $('#pFrom').textContent = T.smsFrom;
+    $('#pText').textContent = T.smsText;
+    $('#sent').style.display='none'; $('#sendSms').style.display='block';
+    enter('orgmode'); $('#org').scrollTo(0,0);
+  }
+  $('#toOrg').addEventListener('click', openOrg);
+  $('#orgBack').addEventListener('click', () => { enter('helpmode'); });
+  $('#sendSms').addEventListener('click', e => { e.target.style.display='none'; $('#sent').style.display='block'; });
+
+  /* ================= kitchen timer: tap = real timer, hold 3 s = silent SOS ================= */
+  const timer = $('#timer');
+  let left = 45*60, tick = null, holdT = null, held = false;
+  const fmt = s => `⏱ ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  function startHold(e){ held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; if (navigator.vibrate) try{navigator.vibrate(200)}catch(_){}; updatePolice(); enter('sosmode'); }, HOLD_MS); }
+  function endHold(){ clearTimeout(holdT); }
+  timer.addEventListener('pointerdown', startHold);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => timer.addEventListener(ev, endHold));
+  timer.addEventListener('contextmenu', e => e.preventDefault());
+  timer.addEventListener('click', () => {
+    if (held) { held = false; return; }
+    if (tick) { clearInterval(tick); tick = null; timer.classList.remove('run'); return; }
+    timer.classList.add('run');
+    tick = setInterval(() => { left = Math.max(0, left-1); timer.textContent = fmt(left); if (!left){ clearInterval(tick); tick=null; timer.classList.remove('run'); left = 45*60; } }, 1000);
+  });
+
+  render();
+  if (location.hash === '#organisation') openOrg();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch(_) {} }
+}
+</script>
+</body>
+</html>
