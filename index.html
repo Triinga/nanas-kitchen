@@ -53,7 +53,7 @@
   .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
   .more div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
   footer{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-top:30px;text-align:center}
-  .langs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .langs{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;padding-top:8px;font-family:system-ui,sans-serif}
   .langs button{border:0;background:none;color:var(--muted);padding:8px 6px;font-size:13px;min-height:36px}
   .langs button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline}
 
@@ -139,6 +139,7 @@
 
 <!-- =================== DISGUISE: recipe site =================== -->
 <div id="recipe" class="wrap">
+  <div class="langs top" id="langs"></div>
   <header class="site">
     <div class="logo">Nana's <span>Kitchen</span></div>
     <nav><span data-t="nav1"></span><span data-t="nav2"></span><span data-t="nav3"></span></nav>
@@ -167,7 +168,6 @@
   <div class="more" id="more"></div>
 
   <footer>
-    <div class="langs" id="langs"></div>
     © Nana's Kitchen · <span data-t="footer"></span>
   </footer>
 </div>
