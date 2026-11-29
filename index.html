@@ -53,7 +53,21 @@
   .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
   .more div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
   footer{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-top:30px;text-align:center}
-  .langs{display:flex;justify-content:flex-end;padding-top:10px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px}
+  .langs{display:flex;justify-content:flex-end}
+  #cats{display:flex;gap:4px;flex-wrap:wrap}
+  #cats button{border:0;background:none;font-family:system-ui,sans-serif;font-size:14px;color:var(--muted);padding:8px 6px;min-height:40px}
+  #cats button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline}
+  .lead2{font-family:system-ui,sans-serif;color:var(--muted);font-size:15px;margin:0 0 16px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .rcard{display:block;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;font:inherit;color:inherit}
+  .rcard .img{height:110px}
+  .rcard .txt{padding:10px 12px 12px}
+  .rcard b{display:block;font-size:16px;line-height:1.25}
+  .rcard small{font-family:system-ui,sans-serif;color:var(--muted);font-size:12px}
+  .rcard.big{grid-column:1/-1}.rcard.big .img{height:180px}.rcard.big b{font-size:20px}
+  .backlink{border:0;background:none;color:var(--tomato);font-family:system-ui,sans-serif;font-size:15px;padding:10px 0;min-height:44px}
+  .more button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;text-align:left;color:var(--ink);min-height:44px}
   .langs select{font-family:system-ui,sans-serif;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px}
 
   /* ---------- Help mode ---------- */
@@ -138,10 +152,13 @@
 
 <!-- =================== DISGUISE: recipe site =================== -->
 <div id="recipe" class="wrap">
-  <div class="langs"><select id="langs" aria-label="Language"></select></div>
+  <div class="topbar">
+    <button class="timer" id="timer" type="button" aria-label="Kitchen timer">⏱ 45:00</button>
+    <div class="langs"><select id="langs" aria-label="Language"></select></div>
+  </div>
   <header class="site">
-    <div class="logo">Nana's <span>Kitchen</span></div>
-    <nav><span data-t="nav1"></span><span data-t="nav2"></span><span data-t="nav3"></span></nav>
+    <div class="logo" id="logo" role="button" tabindex="0">Nana's <span>Kitchen</span></div>
+    <nav id="cats"></nav>
   </header>
 
   <form class="search" id="searchForm" autocomplete="off">
@@ -150,21 +167,25 @@
   </form>
   <div class="results" id="results" aria-live="polite"></div>
 
-  <div class="hero" role="img" aria-label="Byrek"></div>
-  <h1 data-t="title"></h1>
-  <div class="metarow">
-    <div class="meta"><span data-t="meta"></span> · ★★★★★ (214)</div>
-    <button class="timer" id="timer" type="button" aria-label="Bake timer">⏱ 45:00</button>
-  </div>
+  <section id="home">
+    <h1 id="homeH"></h1>
+    <p class="lead2" id="homeLead"></p>
+    <div class="grid" id="grid"></div>
+  </section>
 
-  <h2 data-t="ingH"></h2>
-  <ul class="ing" id="ing"></ul>
-  <h2 data-t="methodH"></h2>
-  <ol class="steps" id="steps"></ol>
-  <div class="tip" data-t="tip"></div>
-
-  <h2 data-t="moreH"></h2>
-  <div class="more" id="more"></div>
+  <article id="rview" hidden>
+    <button class="backlink" id="backAll" type="button"></button>
+    <div class="hero" id="rhero" role="img"></div>
+    <h1 id="rtitle"></h1>
+    <div class="meta"><span id="rmeta"></span> · ★★★★★</div>
+    <h2 data-t="ingH"></h2>
+    <ul class="ing" id="ing"></ul>
+    <h2 data-t="methodH"></h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="tip" id="rtip"></div>
+    <h2 data-t="moreH"></h2>
+    <div class="more" id="more"></div>
+  </article>
 
   <footer>
     © Nana's Kitchen · <span data-t="footer"></span>
@@ -431,6 +452,52 @@
       sosTitle:'Hitni režim', sosCall:'Pozovi policiju odmah', sosLoc:'Tvoja lokacija je podijeljena s tvojim pouzdanim kontaktom (simulirano)', sosOrg:'Tiho upozorenje je poslano organizaciji za podršku (simulirano)', sosHint:'Da sakriješ ovaj ekran, dodirni ✕ Izlaz ili pritisni Esc.'}
   };
 
+  /* ================= RECIPES (the disguise) ================= */
+  const RECIPES = [
+    {id:'byrek', cat:'pie', bg:'radial-gradient(circle at 30% 40%,#e9c46a 0 18%,transparent 19%),radial-gradient(circle at 62% 55%,#d4a373 0 26%,transparent 27%),radial-gradient(circle at 75% 30%,#6b7a3a 0 7%,transparent 8%),linear-gradient(135deg,#f4e1c1,#e8c99b)'},
+    {id:'tave', cat:'main', bg:'radial-gradient(ellipse at 50% 55%,#f3e3b5 0 30%,transparent 31%),radial-gradient(ellipse at 50% 55%,#c98b4a 0 38%,transparent 39%),linear-gradient(135deg,#efd9b8,#d9b48a)'},
+    {id:'soup', cat:'soup', bg:'radial-gradient(circle at 50% 52%,#b5562f 0 30%,transparent 31%),radial-gradient(circle at 50% 52%,#f6efe4 0 38%,transparent 39%),radial-gradient(circle at 30% 30%,#6b7a3a 0 5%,transparent 6%),linear-gradient(135deg,#e7d3b6,#cfae86)'},
+    {id:'peppers', cat:'main', bg:'radial-gradient(ellipse at 30% 50%,#c8553d 0 14%,transparent 15%),radial-gradient(ellipse at 55% 45%,#d9822b 0 14%,transparent 15%),radial-gradient(ellipse at 75% 58%,#6b7a3a 0 13%,transparent 14%),linear-gradient(135deg,#f1dcc0,#dfc09a)'},
+    {id:'apple', cat:'dessert', bg:'radial-gradient(circle at 40% 50%,#e7c27d 0 22%,transparent 23%),radial-gradient(circle at 66% 46%,#b23a2e 0 9%,transparent 10%),radial-gradient(circle at 72% 62%,#8a9a3b 0 7%,transparent 8%),linear-gradient(135deg,#f6e6cc,#e4c59b)'}
+  ];
+  const R = {
+    en:{
+      byrek:{title:"Spinach Byrek, the way Nana made it", meta:'Prep 30 min · Bake 45 min · Serves 6', ing:['500 g filo pastry','400 g fresh spinach, chopped','250 g white cheese, crumbled','3 eggs','200 ml yoghurt','100 ml sunflower oil','1 small onion, salt and pepper'], steps:['Soften the onion in a little oil, add the spinach and let it wilt. Let it cool.','Mix the cheese, two eggs and half the yoghurt, then stir in the spinach.','Layer half the pastry in an oiled tray, brushing every second sheet with oil.','Add the filling, cover with the rest of the pastry and cut into portions.','Pour over the last egg whisked with the remaining yoghurt. Bake at 190 °C for 45 minutes.'], tip:"Nana's tip: let it rest under a clean towel for 10 minutes."},
+      tave:{title:'Tavë kosi: lamb baked with yoghurt', meta:'Prep 20 min · Bake 50 min · Serves 4', ing:['600 g lamb, in pieces','50 g butter','3 tbsp flour','500 g thick yoghurt','3 eggs','Salt, pepper, a little oregano'], steps:['Brown the lamb in butter with salt and pepper, add a little water and cook for 30 minutes.','Put the meat in a baking dish.','In the same pan, cook the flour in butter for a minute, then let it cool.','Whisk the yoghurt, eggs and the flour mixture and pour it over the meat.','Bake at 200 °C for about 30 minutes, until golden on top.']},
+      soup:{title:'Bean soup with smoked meat', meta:'Prep 15 min · Cook 90 min · Serves 6', ing:['400 g white beans, soaked overnight','200 g smoked meat or sausage','1 onion, 2 carrots','2 tbsp oil, 1 tsp sweet paprika','1 tbsp tomato paste','Salt, pepper, a bay leaf'], steps:['Boil the beans for 10 minutes, drain and cover with fresh water.','Add the smoked meat and the bay leaf and simmer for about an hour.','Fry the onion and carrots in oil, then stir in the paprika and tomato paste.','Add to the beans and cook 20–30 minutes more, until creamy. Season.']},
+      peppers:{title:'Stuffed peppers', meta:'Prep 25 min · Bake 60 min · Serves 4', ing:['8 peppers','400 g minced meat','100 g rice','1 onion','400 g chopped tomatoes','Salt, pepper, parsley'], steps:['Cut the tops off the peppers and remove the seeds.','Mix the meat, rice, chopped onion, salt, pepper and parsley.','Fill the peppers and stand them in a deep dish.','Pour over the tomatoes and a glass of water, cover and bake at 190 °C for about an hour.']},
+      apple:{title:"Grandma's apple pie", meta:'Prep 20 min · Bake 40 min · Serves 8', ing:['1 kg apples, grated','100 g sugar','1 sachet vanilla sugar','500 g filo pastry','100 ml oil','50 g ground walnuts','Powdered sugar to serve'], steps:['Squeeze the grated apples lightly and mix with the sugar, vanilla sugar and walnuts.','Brush each pastry sheet with oil, spread a line of filling and roll it up.','Lay the rolls in an oiled tray.','Bake at 180 °C for about 40 minutes and dust with powdered sugar.']}
+    },
+    sq:{
+      byrek:{title:'Byrek me spinaq, si e bënte gjyshja', meta:'Përgatitja 30 min · Pjekja 45 min · 6 racione', ing:['500 g peta','400 g spinaq i freskët, i grirë','250 g djathë i bardhë, i thërrmuar','3 vezë','200 ml kos','100 ml vaj luledielli','1 qepë e vogël, kripë dhe piper'], steps:['Kaurdise qepën me pak vaj, shto spinaqin dhe lëre të zbutet. Lëre të ftohet.','Përziej djathin, dy vezë dhe gjysmën e kosit, pastaj shto spinaqin.','Shtro gjysmën e petëve në një tavë të lyer me vaj, duke lyer çdo të dytën petë.','Shto mbushjen, mbuloje me petët e mbetura dhe prije në copa.','Hidh sipër vezën e fundit të rrahur me kosin e mbetur. Piqe në 190 °C për 45 minuta.'], tip:'Këshilla e gjyshes: lëre të pushojë 10 minuta nën një peshqir të pastër.'},
+      tave:{title:'Tavë kosi', meta:'Përgatitja 20 min · Pjekja 50 min · 4 racione', ing:['600 g mish qengji, copa','50 g gjalpë','3 lugë miell','500 g kos i trashë','3 vezë','Kripë, piper, pak rigon'], steps:['Skuqe mishin në gjalpë me kripë e piper, shto pak ujë dhe ziej 30 minuta.','Vendose mishin në një tavë.','Në të njëjtin tigan, kaurdis miellin në gjalpë për një minutë dhe lëre të ftohet.','Rrihi kosin, vezët dhe miellin dhe hidhi sipër mishit.','Piqe në 200 °C rreth 30 minuta, derisa të marrë ngjyrë sipër.']},
+      soup:{title:'Jani me fasule dhe mish të tymosur', meta:'Përgatitja 15 min · Gatimi 90 min · 6 racione', ing:['400 g fasule të bardha, të njomura natën','200 g mish i tymosur ose suxhuk','1 qepë, 2 karota','2 lugë vaj, 1 lugë çaji paprikë e ëmbël','1 lugë salcë domatesh','Kripë, piper, gjethe dafine'], steps:['Ziej fasulet 10 minuta, kulloji dhe shto ujë të freskët.','Shto mishin e tymosur dhe dafinën dhe ziej rreth një orë.','Kaurdis qepën dhe karotat në vaj, pastaj shto paprikën dhe salcën.','Hidhi te fasulet dhe ziej edhe 20–30 minuta derisa të trashet. Rregulloje me kripë.']},
+      peppers:{title:'Speca të mbushur', meta:'Përgatitja 25 min · Pjekja 60 min · 4 racione', ing:['8 speca','400 g mish i grirë','100 g oriz','1 qepë','400 g domate të grira','Kripë, piper, majdanoz'], steps:['Prij kapakët e specave dhe hiqu farat.','Përziej mishin, orizin, qepën e grirë, kripën, piperin dhe majdanozin.','Mbushi specat dhe vendosi drejt në një tavë të thellë.','Hidh sipër domatet dhe një gotë ujë, mbuloji dhe piqi në 190 °C rreth një orë.']},
+      apple:{title:'Pite me mollë e gjyshes', meta:'Përgatitja 20 min · Pjekja 40 min · 8 racione', ing:['1 kg mollë, të grira','100 g sheqer','1 qese sheqer vanilje','500 g peta','100 ml vaj','50 g arra të bluara','Sheqer pluhur për sipër'], steps:['Shtrydhi pak mollët e grira dhe përziej me sheqerin, vaniljen dhe arrat.','Lyej çdo petë me vaj, vendos një rresht mbushje dhe mbështille.','Rendit rolet në një tavë të lyer.','Piqe në 180 °C rreth 40 minuta dhe spërkate me sheqer pluhur.']}
+    },
+    mk:{
+      byrek:{title:'Бурек со спанаќ, како што го правеше баба', meta:'Подготовка 30 мин · Печење 45 мин · 6 порции', ing:['500 г кори за пита','400 г свеж спанаќ, исечкан','250 г бело сирење, издробено','3 јајца','200 мл јогурт','100 мл сончогледово масло','1 мал кромид, сол и бибер'], steps:['Пропржи го кромидот на малку масло, додај го спанаќот и остави да омекне. Олади.','Измешај го сирењето, две јајца и половина од јогуртот, па додај го спанаќот.','Нареди половина од корите во подмачкана тава, премачкувајќи ја секоја втора кора.','Стави го филот, покриј со останатите кори и исечи на парчиња.','Прелиј со последното јајце изматено со остатокот јогурт. Печи на 190 °C околу 45 минути.'], tip:'Совет од баба: остави ја да отстои 10 минути под чиста крпа.'},
+      tave:{title:'Јагнешко печено со јогурт', meta:'Подготовка 20 мин · Печење 50 мин · 4 порции', ing:['600 г јагнешко месо, на парчиња','50 г путер','3 лажици брашно','500 г густ јогурт','3 јајца','Сол, бибер, малку оригано'], steps:['Запржи го месото на путер со сол и бибер, додај малку вода и вари 30 минути.','Стави го месото во тава за печење.','Во истиот сад пропржи го брашното на путер една минута и олади.','Измати го јогуртот, јајцата и брашното и прелиј го месото.','Печи на 200 °C околу 30 минути, додека не порумени.']},
+      soup:{title:'Гравче со чадено месо', meta:'Подготовка 15 мин · Готвење 90 мин · 6 порции', ing:['400 г бел грав, потопен преку ноќ','200 г чадено месо или колбас','1 кромид, 2 моркови','2 лажици масло, 1 лажичка слатка пиперка','1 лажица доматен пире','Сол, бибер, ловоров лист'], steps:['Вари го гравот 10 минути, исцеди и прелиј со свежа вода.','Додај го чаденото месо и ловоровиот лист и вари околу еден час.','Пропржи ги кромидот и морковите на масло, па додај пиперка и доматен пире.','Додај во гравот и вари уште 20–30 минути, додека не се згусне. Посоли.']},
+      peppers:{title:'Полнети пиперки', meta:'Подготовка 25 мин · Печење 60 мин · 4 порции', ing:['8 пиперки','400 г мелено месо','100 г ориз','1 кромид','400 г сецкани домати','Сол, бибер, магдонос'], steps:['Исечи ги капачињата од пиперките и извади ги семките.','Измешај го месото, оризот, ситно сецканиот кромид, солта, биберот и магдоносот.','Наполни ги пиперките и нареди ги исправени во длабока тава.','Прелиј со доматите и чаша вода, покриј и печи на 190 °C околу еден час.']},
+      apple:{title:'Бабина пита со јаболка', meta:'Подготовка 20 мин · Печење 40 мин · 8 порции', ing:['1 кг јаболка, рендани','100 г шеќер','1 кесичка ванилин шеќер','500 г кори','100 мл масло','50 г мелени ореви','Шеќер во прав за посипување'], steps:['Малку исцеди ги ренданите јаболка и измешај ги со шеќерот, ванилата и оревите.','Премачкај ја секоја кора со масло, стави ред фил и завиткај.','Нареди ги ролните во подмачкана тава.','Печи на 180 °C околу 40 минути и посипи со шеќер во прав.']}
+    },
+    bs:{
+      byrek:{title:'Pita zeljanica, kao što ju je baka pravila', meta:'Priprema 30 min · Pečenje 45 min · 6 porcija', ing:['500 g kora za pitu','400 g svježeg špinata, sjeckanog','250 g bijelog sira, izmrvljenog','3 jaja','200 ml jogurta','100 ml suncokretovog ulja','1 manji luk, so i biber'], steps:['Propirjaj luk na malo ulja, dodaj špinat i pusti da omekša. Ohladi.','Pomiješaj sir, dva jaja i pola jogurta, pa dodaj špinat.','Poslaži pola kora u nauljenu tepsiju, premazujući svaku drugu koru uljem.','Dodaj fil, pokrij ostatkom kora i izreži na komade.','Prelij posljednjim jajetom umućenim s ostatkom jogurta. Peci na 190 °C oko 45 minuta.'], tip:'Bakin savjet: pusti je da odstoji 10 minuta pod čistom krpom.'},
+      tave:{title:'Janjetina pečena s jogurtom', meta:'Priprema 20 min · Pečenje 50 min · 4 porcije', ing:['600 g janjetine, na komade','50 g maslaca','3 kašike brašna','500 g gustog jogurta','3 jaja','So, biber, malo origana'], steps:['Zapeci meso na maslacu sa solju i biberom, dodaj malo vode i kuhaj 30 minuta.','Stavi meso u posudu za pečenje.','U istoj tavi propirjaj brašno na maslacu minutu, pa ohladi.','Umuti jogurt, jaja i brašno i prelij preko mesa.','Peci na 200 °C oko 30 minuta, dok ne porumeni.']},
+      soup:{title:'Grah s dimljenim mesom', meta:'Priprema 15 min · Kuhanje 90 min · 6 porcija', ing:['400 g bijelog graha, potopljenog preko noći','200 g dimljenog mesa ili kobasice','1 luk, 2 mrkve','2 kašike ulja, 1 kašičica slatke paprike','1 kašika paradajz pirea','So, biber, lovorov list'], steps:['Kuhaj grah 10 minuta, ocijedi i nalij svježom vodom.','Dodaj dimljeno meso i lovor i kuhaj oko sat vremena.','Propirjaj luk i mrkvu na ulju, pa umiješaj papriku i paradajz pire.','Dodaj u grah i kuhaj još 20–30 minuta, dok se ne zgusne. Posoli.']},
+      peppers:{title:'Punjene paprike', meta:'Priprema 25 min · Pečenje 60 min · 4 porcije', ing:['8 paprika','400 g mljevenog mesa','100 g riže','1 luk','400 g sjeckanog paradajza','So, biber, peršun'], steps:['Odreži vrhove paprika i izvadi sjemenke.','Pomiješaj meso, rižu, sitno sjeckan luk, so, biber i peršun.','Napuni paprike i složi ih uspravno u dublju posudu.','Prelij paradajzom i čašom vode, pokrij i peci na 190 °C oko sat vremena.']},
+      apple:{title:'Bakina pita od jabuka', meta:'Priprema 20 min · Pečenje 40 min · 8 porcija', ing:['1 kg jabuka, rendanih','100 g šećera','1 kesica vanilin šećera','500 g kora','100 ml ulja','50 g mljevenih oraha','Šećer u prahu za posipanje'], steps:['Lagano ocijedi rendane jabuke i pomiješaj sa šećerom, vanilin šećerom i orasima.','Premaži svaku koru uljem, stavi red fila i zarolaj.','Složi rolice u nauljenu tepsiju.','Peci na 180 °C oko 40 minuta i pospi šećerom u prahu.']}
+    }
+  };
+  const UI = {
+    en:{homeH:"Recipes from Nana's kitchen", homeLead:'Simple home cooking from the Balkans, tested in a real family kitchen.', all:'All', nav4:'Mains', backAll:'← All recipes', none:q=>`No recipes found for “${q}”. Try “byrek” or “soup”.`, found:(q,n)=>`${n} recipe${n===1?'':'s'} found for “${q}”`},
+    sq:{homeH:'Receta nga kuzhina e gjyshes', homeLead:'Gatime të thjeshta shtëpie nga Ballkani, të provuara në një kuzhinë të vërtetë familjare.', all:'Të gjitha', nav4:'Gjellë', backAll:'← Të gjitha recetat', none:q=>`Nuk u gjet asnjë recetë për “${q}”. Provo “byrek” ose “supë”.`, found:(q,n)=>n===1?`U gjet 1 recetë për “${q}”`:`U gjetën ${n} receta për “${q}”`},
+    mk:{homeH:'Рецепти од бабината кујна', homeLead:'Едноставни домашни јадења од Балканот, испробани во вистинска семејна кујна.', all:'Сите', nav4:'Јадења', backAll:'← Сите рецепти', none:q=>`Нема рецепти за „${q}“. Пробај „бурек“ или „грав“.`, found:(q,n)=>n===1?`Пронајден 1 рецепт за „${q}“`:`Пронајдени ${n} рецепти за „${q}“`},
+    bs:{homeH:'Recepti iz bakine kuhinje', homeLead:'Jednostavna domaća jela s Balkana, isprobana u pravoj porodičnoj kuhinji.', all:'Sve', nav4:'Jela', backAll:'← Svi recepti', none:q=>`Nema recepata za „${q}“. Probaj „pita“ ili „grah“.`, found:(q,n)=>`Pronađeno recepata za „${q}“: ${n}`}
+  };
+  const CAT_KEY = {pie:'nav1', soup:'nav2', main:'nav4', dessert:'nav3'};
+
   /* Secret words: typed in the recipe search, each opens help in its language */
   const WORDS = {cinnamon:'en', 'kanellë':'sq', kanelle:'sq', 'цимет':'mk', cimet:'bs'};
   /* Police numbers for the six Western Balkan economies */
@@ -462,9 +529,7 @@
     document.documentElement.lang = lang === 'bs' ? 'sh' : lang;
     $$('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
     $$('[data-ph]').forEach(el => el.placeholder = T[el.dataset.ph]);
-    $('#ing').innerHTML = T.ing.map(x=>`<li>${esc(x)}</li>`).join('');
-    $('#steps').innerHTML = T.steps.map(x=>`<li>${esc(x)}</li>`).join('');
-    $('#more').innerHTML = T.more.map(x=>`<div>${esc(x)}</div>`).join('');
+    renderRecipes();
     $('#plan').innerHTML = T.plan.map(([h,p],i)=>`<div class="card"><h3>${i+1}. ${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
     // keep ticks when re-rendering signs
     const ticked = $$('input[name=sign]:checked').map(i=>+i.value);
@@ -482,12 +547,53 @@
   function updatePolice(){ const n = POLICE[$('#country').value || DEFAULT_COUNTRY[lang]]; $('#policeNum').textContent = n; $('#sosNum').textContent = n; }
   $('#country').addEventListener('change', updatePolice);
 
+
+  /* ================= recipe site views ================= */
+  const view = {id:null, cat:'all', query:''};
+  function matches(r){
+    if (view.cat!=='all' && r.cat!==view.cat) return false;
+    if (!view.query) return true;
+    return Object.keys(R).some(k => R[k][r.id].title.toLowerCase().includes(view.query) || R[k][r.id].ing.join(' ').toLowerCase().includes(view.query));
+  }
+  function renderRecipes(){
+    const T = L[lang], U = UI[lang], RL = R[lang];
+    $('#homeH').textContent = U.homeH; $('#homeLead').textContent = U.homeLead; $('#backAll').textContent = U.backAll;
+    const cats = [['all',U.all],['pie',T.nav1],['soup',T.nav2],['main',U.nav4],['dessert',T.nav3]];
+    $('#cats').innerHTML = cats.map(([k,n])=>`<button type="button" data-cat="${k}" aria-pressed="${view.cat===k && !view.id}">${esc(n)}</button>`).join('');
+    const list = RECIPES.filter(matches);
+    const plain = view.cat==='all' && !view.query;
+    $('#grid').innerHTML = list.map((r,i)=>`<button type="button" class="rcard${plain&&i===0?' big':''}" data-r="${r.id}"><div class="img" style="background:${r.bg}"></div><div class="txt"><b>${esc(RL[r.id].title)}</b><small>${esc(RL[r.id].meta)}</small></div></button>`).join('');
+    const showR = !!view.id;
+    $('#home').hidden = showR; $('#rview').hidden = !showR;
+    if (showR){
+      const r = RECIPES.find(x=>x.id===view.id), d = RL[r.id];
+      $('#rhero').style.background = r.bg; $('#rhero').setAttribute('aria-label', d.title);
+      $('#rtitle').textContent = d.title; $('#rmeta').textContent = d.meta;
+      $('#ing').innerHTML = d.ing.map(x=>`<li>${esc(x)}</li>`).join('');
+      $('#steps').innerHTML = d.steps.map(x=>`<li>${esc(x)}</li>`).join('');
+      $('#rtip').textContent = d.tip || ''; $('#rtip').hidden = !d.tip;
+      $('#more').innerHTML = RECIPES.filter(x=>x.id!==r.id).slice(0,3).map(x=>`<button type="button" data-r="${x.id}">${esc(RL[x.id].title)}</button>`).join('');
+    }
+  }
+  function openRecipe(id){ view.id = id; renderRecipes(); window.scrollTo(0,0); }
+  function goHome(){ view.id = null; view.query = ''; view.cat = 'all'; $('#results').textContent = ''; $('#q').value=''; renderRecipes(); window.scrollTo(0,0); }
+  $('#recipe').addEventListener('click', e => {
+    const r = e.target.closest('[data-r]'); if (r) { openRecipe(r.dataset.r); return; }
+    const c = e.target.closest('[data-cat]'); if (c) { view.cat = c.dataset.cat; view.id = null; view.query=''; $('#results').textContent=''; renderRecipes(); return; }
+  });
+  $('#backAll').addEventListener('click', goHome);
+  $('#logo').addEventListener('click', goHome);
+  $('#logo').addEventListener('keydown', e => { if (e.key==='Enter') goHome(); });
+
   /* ================= secret entry ================= */
   $('#searchForm').addEventListener('submit', e => {
     e.preventDefault();
     const raw = $('#q').value.trim(), term = raw.toLowerCase();
     if (WORDS[term]) { $('#q').value=''; $('#results').textContent=''; setLang(WORDS[term]); enter('helpmode'); show('s-welcome'); return; }
-    $('#results').textContent = raw ? L[lang].found(raw) : '';
+    if (!raw) { goHome(); return; }
+    view.query = term; view.cat = 'all'; view.id = null; renderRecipes();
+    const n = RECIPES.filter(matches).length;
+    $('#results').textContent = n ? UI[lang].found(raw, n) : UI[lang].none(raw);
   });
 
   function enter(mode){ body.classList.remove('helpmode','sosmode','orgmode'); body.classList.add(mode); resetIdle(); }

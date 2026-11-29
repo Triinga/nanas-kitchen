@@ -4,13 +4,13 @@ SheSafe Online Regional Hackathon 2026 · **Challenge 1: Safety and hidden commu
 Team: Tringa Baftiu (Kosovo)
 
 ## What it does
-Nana's Kitchen looks like an ordinary Balkan recipe website. It hides a private help space for women whose partner checks their phone, messages and search history.
+Nana's Kitchen looks like an ordinary Balkan recipe website (5 recipes, categories and search, in 4 languages). It hides a private help space for women whose partner checks their phone, messages and search history.
 
 1. **Secret entry:** type the secret word in the recipe search box: `cinnamon` (EN), `kanellë` (SQ), `цимет` (MK) or `cimet` (BCMS). The help space opens in that language.
 2. **Understand:** she ticks what is happening to her (phone checking, tracking, isolation, money control, threats, physical violence) and gets a clear answer: controlling behaviour or violence, and always *"It is not your fault"*.
 3. **Find help:** police number for her country, and real support organisations from the SheSafe stakeholder database.
 4. **Safe contact:** instead of calling (which shows in her call log), she asks a counsellor to contact her at a safe time with a disguised SMS ("Pharmacy: your order is ready").
-5. **Silent SOS:** on the recipe page, **hold the kitchen timer for 3 seconds**. An emergency screen shows the police number, and (simulated) shares her location with a trusted contact and alerts an organisation. A normal tap just starts the timer.
+5. **Silent SOS:** the kitchen timer is at the top of every page: **hold it for 3 seconds**. An emergency screen shows the police number, and (simulated) shares her location with a trusted contact and alerts an organisation. A normal tap just starts the timer.
 6. **Organisation side (demo):** a counsellor dashboard shows the incoming request (country, language, risk level, safe time) and sends the disguised SMS.
 
 **Safety by design:** no account, no database, nothing stored on the device. Quick exit (✕ button or Esc) returns to the recipe and wipes all answers. The help space also hides itself after 60 seconds without activity or when she switches apps.
